@@ -30,9 +30,12 @@ def main():
     for name in ('report.pdf', 'results.csv'):
         shutil.copyfile(ROOT / name, dest / name)
     files = []
-    for directory in ('code', 'output'):
-        files.extend(p for p in (ROOT / directory).iterdir() if p.is_file()
-                     and p.suffix not in ('.pyc', '.pyo'))
+    # Only what a reader needs: the solver and launchers, the scripts that produced the
+    # results, and the saved outputs. Packaging, test and verification tools stay in the repo.
+    submitted_code = ('tsp.py', 'exec', 'exec.bat', 'run_experiments.py', 'lower_bound.py', 'make_report.py')
+    files.extend(ROOT / 'code' / name for name in submitted_code)
+    files.extend(p for p in (ROOT / 'output').iterdir() if p.is_file()
+                 and p.suffix not in ('.pyc', '.pyo'))
     with zipfile.ZipFile(dest / 'project.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(files):
             member = path.relative_to(ROOT).as_posix()
