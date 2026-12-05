@@ -1,0 +1,20 @@
+SUBMISSION FILES
+
+Group submission: report.pdf and results.csv.
+Each student: submit the same project.zip, without repacking it.
+Each student: complete and submit their own file in individual_evaluations/.
+The evaluation templates are not complete until scores and justifications are filled in.
+
+project.zip includes code/ (with exec), output/ (all saved solutions), DATA/,
+the report and CSV, and supporting files needed to rebuild the analysis.
+The ZIP excludes personal evaluations, Git data, caches, and local test output.
+
+Verification: python code/verify_submission.py --zip from the repository root.
+Rebuild: python code/make_report.py, then python code/build_submission.py.
+
+KNOWN LIMITATION
+Tour output is normalized to remove rotation/reversal differences. However,
+BF and LS stop by elapsed time, so identical inputs are not guaranteed to
+produce identical tours on every run or machine. This remains relevant to
+the rubric reproducibility requirement; a seed does not control execution speed.
+See README.md for experiment provenance and execution instructions.

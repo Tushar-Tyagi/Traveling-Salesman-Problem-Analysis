@@ -1,0 +1,27 @@
+TEAM EVALUATION - COMPLETE BEFORE SUBMITTING
+CSE 6140 / CX 4140 | Computational Science & Engineering Algorithms
+Project: Traveling Salesman Problem
+Submitted by: Amit Badoni
+GT email: abadoni3@gatech.edu
+
+Evaluate every member, including yourself. Give each a score from 1 to 10
+and a specific justification based on their actual contributions.
+Submit this evaluation individually; do not submit blank scores.
+
+Member: Tushar Tyagi
+GT email: ttyagi9@gatech.edu
+Score (1-10): 
+Contribution and justification: 
+
+
+Member: Amit Badoni (self)
+GT email: abadoni3@gatech.edu
+Score (1-10): 
+Contribution and justification: 
+
+
+Member: Nikolaos Kakonas
+GT email: nkakonas3@gatech.edu
+Score (1-10): 
+Contribution and justification: 
+
