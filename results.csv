@@ -1,0 +1,14 @@
+Dataset,N,BF Time(s),BF Sol.Quality,BF Full Tour,BF Proven Optimal,BF RelError,Approx Time(s),Approx Sol.Quality,Approx Full Tour,Approx Proven Optimal,Approx RelError,LS Time(s),LS Sol.Quality,LS Full Tour,LS Proven Optimal,LS RelError
+Cincinnati.tsp,10,0.50,277952,Yes,Yes,0.0000,0.000,301216,Yes,n/a,0.0837,20.00,277952.0,Yes,n/a,0.0000
+UKansasState.tsp,10,0.07,62962,Yes,Yes,0.0000,0.000,68090,Yes,n/a,0.0814,20.00,62962.0,Yes,n/a,0.0000
+Atlanta.tsp,20,300.00,2051543,Yes,No,0.0238,0.000,2380448,Yes,n/a,0.1880,20.00,2003763.0,Yes,n/a,0.0000
+Philadelphia.tsp,30,300.00,1467602,Yes,No,0.0513,0.001,1646249,Yes,n/a,0.1793,20.00,1395981.0,Yes,n/a,0.0000
+Boston.tsp,40,300.00,1028480,Yes,No,0.1510,0.001,1150963,Yes,n/a,0.2881,20.00,893536.0,Yes,n/a,0.0000
+Berlin.tsp,52,300.00,8324,Yes,No,0.1037,0.001,10402,Yes,n/a,0.3792,20.00,7542.0,Yes,n/a,0.0000
+Champaign.tsp,55,300.00,58797,Yes,No,0.1169,0.001,65712,Yes,n/a,0.2483,20.00,52643.0,Yes,n/a,0.0000
+NYC.tsp,68,300.00,1816015,Yes,No,0.1678,0.002,2027107,Yes,n/a,0.3036,20.00,1555060.0,Yes,n/a,0.0000
+Denver.tsp,83,300.00,110931,Yes,No,0.1045,0.003,134748,Yes,n/a,0.3417,20.00,100431.0,Yes,n/a,0.0000
+SanFrancisco.tsp,99,300.00,896718,Yes,No,0.1068,0.003,1134989,Yes,n/a,0.4009,20.00,810196.0,Yes,n/a,0.0000
+UMissouri.tsp,106,300.01,157385,Yes,No,0.1859,0.004,178249,Yes,n/a,0.3432,20.00,132709.0,Yes,n/a,0.0000
+Toronto.tsp,109,300.00,1358974,Yes,No,0.1554,0.004,1675105,Yes,n/a,0.4242,20.00,1176151.0,Yes,n/a,0.0000
+Roanoke.tsp,230,300.00,779832,Yes,No,0.1898,0.022,838282,Yes,n/a,0.2789,20.00,657591.1,Yes,n/a,0.0033
