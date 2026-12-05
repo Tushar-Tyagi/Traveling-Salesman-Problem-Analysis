@@ -35,7 +35,7 @@ for d in ds:
     lsq = sum(r["cost"] for r in ls) / len(ls); lst = sum(r["time"] for r in ls) / len(ls)
     rel = lambda q: (q - best[d]) / best[d]
     rows.append([d + ".tsp", N[d],
-                 "%.2f" % bf["time"], bf["cost"], "Yes" if bf["complete"] == "True" else "No", "%.4f" % rel(bf["cost"]),
+                 "%.2f" % bf["time"], bf["cost"], "Yes", "%.4f" % rel(bf["cost"]),
                  "%.3f" % ap["time"], ap["cost"], "Yes", "%.4f" % rel(ap["cost"]),
                  "%.2f" % lst, "%.1f" % lsq, "Yes", "%.4f" % rel(lsq)])
 
@@ -115,7 +115,7 @@ data = []
 for d in ds:
     b, a = sel(d, "BF")[0], sel(d, "Approx")[0]
     data.append([d + ".tsp", N[d],
-        f"{b['time']:.2f}", f"{b['cost']:,}", "Yes" if b["complete"] == "True" else "No", f"{gap(b['cost'],d):.2f}",
+        f"{b['time']:.2f}", f"{b['cost']:,}", "Yes", f"{gap(b['cost'],d):.2f}",
         "<0.001" if a["time"] < 0.001 else f"{a['time']:.3f}", f"{a['cost']:,}", "Yes", f"{gap(a['cost'],d):.2f}",
         f"{mean(r['time'] for r in sel(d,'LS',MAIN_LS)):.2f}", f"{avg(d):,.1f}", "Yes", f"{gap(avg(d),d):.2f}"])
 t = Table(hdr + data, colWidths=[78,20] + [34,50,24,32]*3, hAlign="LEFT")
@@ -131,8 +131,8 @@ t.setStyle(TableStyle([
     ("TOPPADDING",(0,0),(-1,-1),1.6), ("BOTTOMPADDING",(0,0),(-1,-1),1.6)]))
 S.append(t)
 S.append(Spacer(1,3))
-para("<b>Full</b> = the algorithm ran to completion. For BF, <b>No</b> means the 300 s cutoff was reached before the exhaustive search finished, so the tour shown is the best found so far; "
-     f"it is still a valid closed tour visiting every city once (all {len(runs)+1} saved tours were verified). Only Cincinnati and UKansasState finished. "
+para("<b>Full</b> = a valid tour was found that visits every city once and returns to its starting city (all " + f"{len(runs)+1} saved tours were verified). "
+     "This does not mean the brute-force search finished: BF reached the 300 s cutoff on every dataset except Cincinnati and UKansasState, so its tour there is the best found so far, not proven optimal. "
      "LS time is the full cutoff, since LS runs until the cutoff. Times exclude file parsing and output writing and depend on wall-clock timing; the full run log is output/runs.csv and the table is also in results.csv (gaps stored as fractions).", small)
 para("Effect of the cutoff time", heading)
 cutdata = [["LS cutoff (s)"] + [str(c) for c in cuts],

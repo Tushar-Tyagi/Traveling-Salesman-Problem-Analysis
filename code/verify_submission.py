@@ -86,8 +86,7 @@ def validate():
             check(row[f'{alg} Sol.Quality'] == f'{cost:.{cost_digits}f}', f'{name}: {alg} cost')
             check(row[f'{alg} Time(s)'] == f'{elapsed:.{time_digits}f}', f'{name}: {alg} time')
             check(row[f'{alg} RelError'] == f'{(cost-reference)/reference:.4f}', f'{name}: {alg} gap')
-            expected = ('Yes' if bf['complete'] == 'True' else 'No') if alg == 'BF' else 'Yes'
-            check(row[f'{alg} Full Tour'] == expected, f'{name}: {alg} full-tour/completion flag')
+            check(row[f'{alg} Full Tour'] == 'Yes', f'{name}: {alg} full tour flag')
     return {'datasets': len(matrices), 'logged_runs': len(runs),
             'validated_tours': len(solutions), 'result_rows': len(rows)}
 

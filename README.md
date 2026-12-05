@@ -20,7 +20,7 @@ code/                 solver, experiment runner, report and lower-bound scripts
   lower_bound.py      Held-Karp 1-tree lower bound -> lower_bounds.csv
 DATA/                 the 13 input instances (.tsp)
 output/               one .sol file per run (+ runs.csv, the raw log of all runs)
-results.csv           results table (time, quality, full tour = ran to completion, relative error)
+results.csv           results table (time, quality, full tour = valid tour found, relative error)
 lower_bounds.csv      best tour, lower bound and guaranteed gap per dataset
 cutoff_plot.png       solution quality vs. LS cutoff time
 report.pdf            one-page project white paper
