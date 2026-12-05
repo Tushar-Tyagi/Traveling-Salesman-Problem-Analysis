@@ -1,7 +1,7 @@
 """
 run_experiments.py - runs BF, Approx and LS (10 seeds, several cut-offs) on every instance
 through the executable interface (tsp.py) and stores .sol files in ../output and a raw log
-../output/runs.csv.  Run from the code/ folder:  python run_experiments.py
+../output/runs.csv.  Run from the code/ folder:  python run_experiments.py [workers]
 """
 import os, sys, glob, subprocess, csv, time
 from concurrent.futures import ThreadPoolExecutor
@@ -33,7 +33,8 @@ def run(job):
     return [os.path.basename(f)[:-4], alg, cut, seed, kv["cost"], kv["time"], kv["complete"]]
 
 if __name__ == "__main__":
-    with ThreadPoolExecutor(14) as ex:
+    workers = int(sys.argv[1]) if len(sys.argv) > 1 else 5   # fewer workers = less CPU contention = honest timings
+    with ThreadPoolExecutor(workers) as ex:
         rows = list(ex.map(run, jobs))
     with open(os.path.join(OUT, "runs.csv"), "w", newline="") as fh:
         w = csv.writer(fh)

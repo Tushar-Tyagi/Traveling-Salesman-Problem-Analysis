@@ -52,24 +52,26 @@ python make_report.py       # results.csv, cutoff_plot.png, report.pdf        (n
 
 ## Results summary
 
-- **LS** finds the best logged tour on every dataset across the experiment suite; at 20 seconds it matches the reference in 123 of 130 runs. Berlin reaches 7542, matching the computed lower bound.
+- **LS** finds the best logged tour on every dataset across the experiment suite; at 20 seconds it matches the reference in 124 of 130 runs. Berlin reaches 7542, matching the computed lower bound.
 - **Approx** is 8-42% above the best logged tour. Rounded distances violate the triangle inequality in 9 datasets, so the standard metric proof does not directly apply to every input. The saved Approx costs are nevertheless all at most twice their computed lower bounds.
 - **BF** is exact only on the two 10-city instances; elsewhere it times out and is 2-19% above LS.
 - **Optimality evidence:** the Held-Karp lower bound proves 5 of 13 instances optimal (Cincinnati,
   UKansasState, Atlanta, Berlin, NYC) and bounds the rest within 1.2% (Roanoke: 3.137%; the bound does not identify the true gap).
   See `lower_bounds.csv` and the findings in the report.
 
-BF and LS stop on a wall-clock cutoff. The same inputs can therefore produce different tours
-on different runs or machines, because the amount of completed search can change.
+BF and LS are deterministic: the cutoff (seconds) is converted into a fixed amount of work
+(`BF_NODES_PER_SEC` search nodes per second for BF; `30000 / n^0.64` perturbation rounds per
+second for LS), so the same arguments always produce the same `.sol` file on any machine.
+The constants are calibrated so the work takes about one second per cutoff second on the machine
+used for the experiments. A wall-clock safety limit (5 x cutoff + 2 s) only guards against runaway
+runs on a very slow machine and does not trigger in normal use.
 Output cycles are normalized to start at the smallest vertex ID in the lexicographically
-smaller direction. This eliminates differences caused only by rotation or reversal; it
-does not guarantee identical results when the search reaches different solutions.
-This remains a limitation against the assignment's strict reproducibility requirement.
+smaller direction.
 
 The report uses the saved experiment data; rebuilding it does not rerun the solvers.
 Edit `report_metadata.json` to update course or team details, then run `python code/make_report.py`.
 Reported times exclude input parsing, distance-matrix construction, and output writing.
-The experiment runner permits 14 concurrent processes; original machine details were not recorded.
+Experiments ran with 5 parallel worker processes (`python code/run_experiments.py 5`); the BF rows were re-run with `code/rerun_bf.py` after lowering BF_NODES_PER_SEC. Costs do not depend on the number of workers; only times do. Original machine details were not recorded.
 
 ## Submission
 
@@ -103,9 +105,7 @@ python code/verify_submission.py --zip
 The packager checks all saved tours and table averages, normalizes cycle orientation
 without changing their edges or costs, copies the report and CSV, and preserves the
 launcher permissions in the ZIP. Existing evaluation files are never overwritten.
-The original 676 measured runs are retained; normalization does not rerun experiments
-or alter their recorded costs or times. One additional Roanoke solution is included
-among the 677 saved tours but is not part of the reported run averages.
+The 676 measured runs (all with the deterministic stopping rule) are saved in `output/`.
 
 The original experiment machine and Python version were not recorded. The report
 is based on those saved measurements, not on timings from the validation checks.

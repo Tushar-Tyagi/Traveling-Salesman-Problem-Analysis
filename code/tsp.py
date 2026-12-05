@@ -7,12 +7,22 @@ Usage (single dash arguments, see exec / exec.bat wrappers):
 Algorithms
     BF     : exact brute force (depth-first enumeration of all tours with a fixed start
              vertex, nearest-neighbour-first child order and a simple partial-cost bound).
-             Stops at the cutoff and reports the best tour found so far.
+             Stops when its work budget (cutoff x BF_NODES_PER_SEC search nodes) is used up
+             and reports the best tour found so far.
     Approx : classic 2-approximation: Prim MST + preorder walk with shortcutting
              (valid for metric TSP, cost <= 2 * OPT).
     LS     : Iterated Local Search: 2-opt + Or-opt local search (neighbour lists and a
              work queue), adjacent-block-swap perturbation, accept-if-not-worse.
-             Randomised through -seed; runs until the cutoff.
+             Randomised through -seed; runs for a fixed number of perturbation rounds
+             derived from the cutoff.
+
+Reproducibility
+    The cutoff (seconds) is converted into a fixed amount of work (search nodes for BF,
+    perturbation rounds for LS) using constants calibrated to roughly 1 second per cutoff
+    second. The stopping rule therefore does not depend on machine speed, so the same
+    arguments always give the same output file. A wall-clock safety limit of
+    SAFETY_FACTOR x cutoff only exists to stop runaway runs on a very slow machine;
+    it does not trigger in normal use.
 
 Output file (written to the current working directory):
     <instance>_<method>_<cutoff>[_<seed>].sol      (instance name lower-case)
@@ -25,6 +35,13 @@ import os
 import math
 import time
 import random
+
+# Work budget per cutoff second (calibrated so the work takes about one second per cutoff
+# second on the machine the experiments ran on).
+BF_NODES_PER_SEC = 100000   # DFS nodes per cutoff second (conservative: BF stays within the cutoff even on a loaded machine)
+LS_RATE_NUM = 30000.0  # LS rounds per cutoff second = LS_RATE_NUM / n**LS_RATE_EXP
+LS_RATE_EXP = 0.64
+SAFETY_FACTOR = 5      # wall-clock safety limit = SAFETY_FACTOR x cutoff + 2 s
 
 
 # ----------------------------------------------------------------- input / helpers
@@ -91,12 +108,14 @@ def brute_force(d, cutoff):
     visited = [False] * n
     visited[0] = True
     state = {"timeout": False, "cnt": 0}
+    max_nodes = int(cutoff * BF_NODES_PER_SEC)      # deterministic work budget
+    safety = SAFETY_FACTOR * cutoff + 2
 
     def rec(cur, cost):
         if state["timeout"]:
             return
         state["cnt"] += 1
-        if state["cnt"] & 1023 == 0 and time.time() - t0 > cutoff:
+        if state["cnt"] > max_nodes or (state["cnt"] & 1023 == 0 and time.time() - t0 > safety):
             state["timeout"] = True
             return
         if len(path) == n:
@@ -285,7 +304,11 @@ class LocalSearch:
         if n < 8:
             return best_t, best_c
         lmax = max(1, min(50, n // 3))
-        while time.time() - t0 < cutoff:
+        max_rounds = int(cutoff * LS_RATE_NUM / n ** LS_RATE_EXP)   # deterministic budget
+        safety = SAFETY_FACTOR * cutoff + 2
+        for rnd in range(max_rounds):
+            if rnd & 63 == 0 and time.time() - t0 > safety:
+                break
             # Perturbation: swap two adjacent segments at a random place.
             s = rng.randrange(n)
             l1 = rng.randint(1, lmax)

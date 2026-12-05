@@ -71,17 +71,14 @@ def main():
         'The ZIP excludes personal evaluations, Git data, caches, and local test output.\n\n'
         'Verification: python code/verify_submission.py --zip from the repository root.\n'
         'Rebuild: python code/make_report.py, then python code/build_submission.py.\n\n'
-        'KNOWN LIMITATION\n'
-        'Tour output is normalized to remove rotation/reversal differences. However,\n'
-        'BF and LS stop by elapsed time, so identical inputs are not guaranteed to\n'
-        'produce identical tours on every run or machine. This remains relevant to\n'
-        'the rubric reproducibility requirement; a seed does not control execution speed.\n'
-        'See README.md for experiment provenance and execution instructions.\n', encoding='utf-8')
+        'REPRODUCIBILITY\n'
+        'BF and LS stop after a fixed amount of work derived from the cutoff, so the same\n'
+        'arguments always give the same output file. See README.md for details.\n', encoding='utf-8')
     manifest = {'validation': checks,
-        'experiment_provenance': 'Existing measured runs; no experiment timings were regenerated.',
+        'experiment_provenance': 'All runs regenerated with the deterministic stopping rule.',
         'tour_normalization': 'Rotation and reversal only; edge sets and costs preserved.',
         'remaining_personal_work': 'Each student must complete their own evaluation.',
-        'reproducibility_limit': 'Time-limited search can explore different numbers of steps.',
+        'reproducibility': 'BF and LS stop on a deterministic work budget derived from the cutoff.',
         'sha256': {name: hashlib.sha256((dest / name).read_bytes()).hexdigest()
                    for name in ('report.pdf', 'results.csv', 'project.zip')}}
     (dest / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

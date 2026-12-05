@@ -73,6 +73,25 @@ class SolverTests(unittest.TestCase):
                     files.append(data)
                 self.assertEqual(*files)
 
+    def test_real_instances_are_deterministic_under_load(self):
+        """Same arguments give identical output even when the CPU is busy (budget-based cutoff)."""
+        data = ROOT / 'DATA'
+        if not (data / 'Roanoke.tsp').exists():
+            self.skipTest('DATA folder not available')
+        for inst, method, extra in [('Roanoke', 'LS', ['-seed', '3']), ('Atlanta', 'BF', [])]:
+            outputs = []
+            for _ in range(2):
+                with tempfile.TemporaryDirectory() as folder:
+                    busy = subprocess.Popen([sys.executable, '-c', 'while True: pass'])
+                    try:
+                        subprocess.run([sys.executable, str(ROOT/'code/tsp.py'), '-inst',
+                            str(data / (inst + '.tsp')), '-alg', method, '-time', '1'] + extra,
+                            cwd=folder, capture_output=True, text=True, check=True)
+                    finally:
+                        busy.kill()
+                    outputs.append([p.read_bytes() for p in sorted(Path(folder).glob('*.sol'))])
+            self.assertEqual(outputs[0], outputs[1], inst)
+
 
 if __name__ == '__main__':
     unittest.main()

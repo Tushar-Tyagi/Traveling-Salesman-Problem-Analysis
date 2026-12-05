@@ -103,9 +103,9 @@ para(", ".join(escape(m["name"]) for m in meta["members"][:-1]) + ", and " + esc
      + "<br/>" + escape(meta["course"]) + ", " + escape(meta["institution"]) + ", " + escape(meta["term"]))
 para("We compared three ways to find short tours on 13 datasets of 10 to 230 cities. Tour cost is the sum of the rounded Euclidean edge lengths of the closed tour; lower is better.")
 para("Algorithms", heading)
-para("<b>Brute force (BF).</b> We fix the first city and explore visit orders depth first, trying nearer cities first. We drop a partial route as soon as its cost is at least that of the best complete tour found. If the 300-second limit runs out, we return the best tour found so far. The search space grows factorially.")
+para("<b>Brute force (BF).</b> We fix the first city and explore visit orders depth first, trying nearer cities first. We drop a partial route as soon as its cost is at least that of the best complete tour found. When the work allowed by the 300-second cutoff runs out, we return the best tour found so far. The search space grows factorially.")
 para("<b>MST approximation (Approx).</b> We build a minimum spanning tree with Prim's algorithm, visit the cities in preorder, and close the tour (O(n<super>2</super>) time). The factor-of-two guarantee needs metric distances, and rounding to integers can break the triangle inequality, so it does not strictly cover every input.")
-para("<b>Local search (LS).</b> We start from a nearest-neighbor tour from a seeded random city and shorten it with 2-opt reversals and Or-opt relocations of 1-3 cities (10 nearest neighbors per city). We then swap two adjacent blocks of cities, repair the changed area, and keep the new tour if it is no worse, repeating until the cutoff. LS gives no optimality guarantee.")
+para("<b>Local search (LS).</b> We start from a nearest-neighbor tour from a seeded random city and shorten it with 2-opt reversals and Or-opt relocations of 1-3 cities (10 nearest neighbors per city). We then swap two adjacent blocks of cities, repair the changed area, and keep the new tour if it is no worse, repeating for a fixed number of rounds set by the cutoff. LS gives no optimality guarantee.")
 para("Results", heading)
 para(f"BF and Approx were run once per dataset. LS was run with seeds 1-10 at cutoffs of 1, 2, 5, 10 and 20 seconds ({n_ls} runs); Table 1 shows the 20-second means. "
      "Gap (%) = 100 x (cost - reference) / reference, where the reference is the proven BF optimum when BF finished and otherwise the best LS cost in any run, so LS gaps measure consistency rather than distance from the optimum.")
@@ -131,9 +131,9 @@ t.setStyle(TableStyle([
     ("TOPPADDING",(0,0),(-1,-1),1.6), ("BOTTOMPADDING",(0,0),(-1,-1),1.6)]))
 S.append(t)
 S.append(Spacer(1,3))
-para("<b>Full</b> = a valid tour was found that visits every city once and returns to its starting city (all " + f"{len(runs)+1} saved tours were verified). "
-     "This does not mean the brute-force search finished: BF reached the 300 s cutoff on every dataset except Cincinnati and UKansasState, so its tour there is the best found so far, not proven optimal. "
-     "LS time is the full cutoff, since LS runs until the cutoff. Times exclude file parsing and output writing and depend on wall-clock timing; the full run log is output/runs.csv and the table is also in results.csv (gaps stored as fractions).", small)
+para("<b>Full</b> = a valid tour was found that visits every city once and returns to its starting city (all " + f"{len(runs)} saved tours were verified). "
+     "This does not mean the brute-force search finished: BF used its entire work budget (the 300 s cutoff) on every dataset except Cincinnati and UKansasState, so its tour there is the best found so far, not proven optimal. "
+     "To make runs reproducible, BF and LS stop after a fixed amount of work (search nodes, or LS rounds) derived from the cutoff rather than by the clock, so the same arguments always give the same tour; the budget is set conservatively, so runs usually end before the cutoff; times are measured wall-clock seconds (5 runs in parallel) and exclude file parsing and output writing; the full run log is output/runs.csv and the table is also in results.csv (gaps stored as fractions).", small)
 para("Effect of the cutoff time", heading)
 cutdata = [["LS cutoff (s)"] + [str(c) for c in cuts],
     ["Mean gap, all 13 datasets (%)"] + [f"{v:.3f}" for v in means],
