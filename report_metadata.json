@@ -1,0 +1,20 @@
+{
+  "course": "CSE 6140 / CX 4140",
+  "course_title": "Computational Science & Engineering Algorithms",
+  "institution": "Georgia Institute of Technology",
+  "term": "Fall 2026",
+  "members": [
+    {
+      "name": "Tushar Tyagi",
+      "email": "ttyagi9@gatech.edu"
+    },
+    {
+      "name": "Amit Badoni",
+      "email": "abadoni3@gatech.edu"
+    },
+    {
+      "name": "Nikolaos Kakonas",
+      "email": "nkakonas3@gatech.edu"
+    }
+  ]
+}
