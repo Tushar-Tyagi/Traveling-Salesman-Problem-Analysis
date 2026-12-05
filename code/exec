@@ -1,2 +1,3 @@
 #!/bin/sh
+# Run the TSP command-line solver with Python 3, forwarding every argument.
 exec python3 "$(dirname "$0")/tsp.py" "$@"

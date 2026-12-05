@@ -11,13 +11,13 @@ Algorithms
     Approx : classic 2-approximation: Prim MST + preorder walk with shortcutting
              (valid for metric TSP, cost <= 2 * OPT).
     LS     : Iterated Local Search: 2-opt + Or-opt local search (neighbour lists and a
-             work queue), double-bridge-style segment-swap perturbation, accept-if-not-worse.
+             work queue), adjacent-block-swap perturbation, accept-if-not-worse.
              Randomised through -seed; runs until the cutoff.
 
 Output file (written to the current working directory):
     <instance>_<method>_<cutoff>[_<seed>].sol      (instance name lower-case)
       line 1: tour cost (sum of rounded Euclidean edge lengths, closed cycle)
-      line 2: comma-separated vertex IDs of the tour
+      line 2: comma-separated vertex IDs, normalized for rotation and reversal
     Approx omits the cutoff; BF omits the seed.
 """
 import sys
@@ -63,6 +63,21 @@ def dist_matrix(pts):
 
 def tour_cost(t, d):
     return sum(d[t[i]][t[i - 1]] for i in range(len(t)))
+
+
+def canonical_tour(t):
+    """Write a symmetric cycle consistently, independent of rotation or direction.
+
+    Start at the smallest vertex ID and use the lexicographically smaller direction.
+    This removes equivalent representations; a wall-clock cutoff can still change
+    which cycle is found. No search steps or tour costs are changed.
+    """
+    if not t:
+        return []
+    start = t.index(min(t))
+    forward = t[start:] + t[:start]
+    backward = [forward[0]] + forward[:0:-1]
+    return min(forward, backward)
 
 
 # ----------------------------------------------------------------- exact: brute force
@@ -271,7 +286,7 @@ class LocalSearch:
             return best_t, best_c
         lmax = max(1, min(50, n // 3))
         while time.time() - t0 < cutoff:
-            # perturbation: swap two adjacent segments (double bridge) at a random place
+            # Perturbation: swap two adjacent segments at a random place.
             s = rng.randrange(n)
             l1 = rng.randint(1, lmax)
             l2 = rng.randint(1, lmax)
@@ -322,8 +337,9 @@ def main(argv):
     else:
         sys.exit("unknown algorithm: " + alg)
     elapsed = time.time() - t0
-    with open(name, "w") as f:
-        f.write("%d\n%s\n" % (cost, ",".join(str(ids[v]) for v in tour)))
+    output_tour = canonical_tour([ids[v] for v in tour])
+    with open(name, "w", newline="\n") as f:
+        f.write("%d\n%s\n" % (cost, ",".join(map(str, output_tour))))
     # diagnostic line for the experiment harness (not part of the .sol file)
     print("%s alg=%s cost=%d time=%.3f complete=%s" % (inst, alg, cost, elapsed, done))
 

@@ -1,2 +1,6 @@
 *.pdf binary
 *.png binary
+*.zip binary
+*.py text eol=lf
+*.sol text eol=lf
+code/exec text eol=lf

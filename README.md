@@ -1,4 +1,4 @@
-# Traveling Salesman Problem Analysis
+﻿# Traveling Salesman Problem Analysis
 
 CSE 6140 / CX 4140 group project: solving the metric TSP on 13 city datasets with three algorithms
 and comparing their running time and solution quality.
@@ -7,7 +7,7 @@ and comparing their running time and solution quality.
 |---|---|---|
 | `BF` | exact | Depth-first search over all tours with pruning; returns best-so-far at the cutoff |
 | `Approx` | 2-approximation | Prim MST + preorder walk (2x guarantee for metric distances) |
-| `LS` | heuristic | Iterated local search (2-opt + Or-opt, double-bridge perturbation), seeded |
+| `LS` | heuristic | Iterated local search (2-opt + Or-opt, adjacent-block swaps), seeded |
 
 ## Repository layout
 
@@ -20,11 +20,13 @@ code/                 solver, experiment runner, report and lower-bound scripts
   lower_bound.py      Held-Karp 1-tree lower bound -> lower_bounds.csv
 DATA/                 the 13 input instances (.tsp)
 output/               one .sol file per run (+ runs.csv, the raw log of all runs)
-results.csv           results table (time, quality, full tour, relative error)
+results.csv           results table (time, quality, full tour = ran to completion, relative error)
 lower_bounds.csv      best tour, lower bound and guaranteed gap per dataset
 cutoff_plot.png       solution quality vs. LS cutoff time
-report.pdf            the project report
+report.pdf            one-page project white paper
 report_metadata.json  course, team names, and GT emails used by the report
+deliverables/         final report, CSV, shared ZIP, and individual evaluation templates
+requirements.txt      dependencies for rebuilding analysis and the report
 ```
 
 ## Usage
@@ -55,11 +57,57 @@ python make_report.py       # results.csv, cutoff_plot.png, report.pdf        (n
 - **BF** is exact only on the two 10-city instances; elsewhere it times out and is 2-19% above LS.
 - **Optimality evidence:** the Held-Karp lower bound proves 5 of 13 instances optimal (Cincinnati,
   UKansasState, Atlanta, Berlin, NYC) and bounds the rest within 1.2% (Roanoke: 3.137%; the bound does not identify the true gap).
-  See `lower_bounds.csv` and section 5 of the report.
+  See `lower_bounds.csv` and the findings in the report.
 
-LS stops on a wall-clock cutoff, so for large instances the same seed can differ slightly between machines.
+BF and LS stop on a wall-clock cutoff. The same inputs can therefore produce different tours
+on different runs or machines, because the amount of completed search can change.
+Output cycles are normalized to start at the smallest vertex ID in the lexicographically
+smaller direction. This eliminates differences caused only by rotation or reversal; it
+does not guarantee identical results when the search reaches different solutions.
+This remains a limitation against the assignment's strict reproducibility requirement.
 
 The report uses the saved experiment data; rebuilding it does not rerun the solvers.
 Edit `report_metadata.json` to update course or team details, then run `python code/make_report.py`.
 Reported times exclude input parsing, distance-matrix construction, and output writing.
 The experiment runner permits 14 concurrent processes; original machine details were not recorded.
+
+## Submission
+
+The `deliverables/` directory contains the files to submit:
+
+- `report.pdf`: the final one-page group report.
+- `results.csv`: the corresponding results table.
+- `project.zip`: the same shared archive for all three students.
+- `individual_evaluations/`: one named template per student. Each student must fill
+  in their own scores (1-10) and justifications for all members, including themselves.
+- `SUBMIT.txt`: submission instructions and the known reproducibility limitation.
+- `manifest.json`: file checksums and validation counts; not a required upload.
+
+The ZIP includes `code/` and `output/` at its root, plus the inputs, report, and
+support files needed to reproduce the analysis. It excludes personal evaluations,
+Git metadata, local test output, and caches. The Unix `code/exec` entry has executable
+permissions. If an extraction tool does not preserve permissions, run
+`chmod +x code/exec` before using it on Linux/macOS. Python 3 must be installed.
+The solver itself needs no external Python packages.
+
+Build and verify from the repository root:
+
+```sh
+python -m pip install -r requirements.txt
+python code/make_report.py
+python code/test_solver.py
+python code/build_submission.py
+python code/verify_submission.py --zip
+```
+
+The packager checks all saved tours and table averages, normalizes cycle orientation
+without changing their edges or costs, copies the report and CSV, and preserves the
+launcher permissions in the ZIP. Existing evaluation files are never overwritten.
+The original 676 measured runs are retained; normalization does not rerun experiments
+or alter their recorded costs or times. One additional Roanoke solution is included
+among the 677 saved tours but is not part of the reported run averages.
+
+The original experiment machine and Python version were not recorded. The report
+is based on those saved measurements, not on timings from the validation checks.
+The report's percentages use the raw averages; `results.csv` rounds relative gaps
+to four decimal places as fractions, so display conversions can differ slightly.

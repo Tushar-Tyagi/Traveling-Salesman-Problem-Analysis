@@ -1,0 +1,5 @@
+# The solver and submission packager use only Python's standard library.
+# These packages are needed to rebuild the analysis and PDF report.
+numpy
+matplotlib
+reportlab
